@@ -3,6 +3,12 @@ services:
     build: .
     volumes:
       - taxi-data:/data
+  dbt:
+    build: .
+    working_dir: /app/dbt
+    command: dbt run
+    volumes:
+      - taxi-data:/data
 
 volumes:
   taxi-data:

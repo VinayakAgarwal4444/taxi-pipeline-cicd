@@ -1,0 +1,4 @@
+name: taxi
+version: "1.0"
+profile: taxi
+model-paths: ["models"]
