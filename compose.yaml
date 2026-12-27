@@ -1,0 +1,9 @@
+services:
+  ingest:
+    build: .
+    volumes:
+      - taxi-data:/data
+
+volumes:
+  taxi-data:
+   name: taxi-data
