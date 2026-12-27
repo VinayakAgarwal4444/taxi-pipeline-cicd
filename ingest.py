@@ -1,29 +1,40 @@
-import os
-import duckdb
 import urllib.request
 from pathlib import Path
 
-URL = "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-01.parquet"
+import duckdb
+
+BASE_URL = "https://d37ci6vzurychx.cloudfront.net/trip-data"
 DATA_DIR = Path("/data")
-FILE = DATA_DIR / "yellow_tripdata_2025-01.parquet"
+MONTHS = ["2024-12", "2025-01", "2025-02"]
 
-DATA_DIR.mkdir(parents=True, exist_ok=True)   # create /data if missing
-
-if FILE.exists():
-    print("Already downloaded, skipping")
-else:
-    print("Downloading...")
-    urllib.request.urlretrieve(URL, FILE)
-    print(f"Done: {FILE.stat().st_size / 1e6:.0f} MB")
-
-
+DATA_DIR.mkdir(parents=True, exist_ok=True)
 con = duckdb.connect("/data/taxi.duckdb")
-con.execute(f"""
-    CREATE OR REPLACE TABLE raw_trips AS
-    SELECT * FROM read_parquet('{FILE}')
-""")
 
-count = con.execute("SELECT COUNT(*) FROM raw_trips").fetchone()[0]
-print(f"Loaded {count:,} rows into raw_trips")
+for month in MONTHS:
+    name = f"yellow_tripdata_{month}.parquet"
+    file = DATA_DIR / name
+
+    if not file.exists():
+        print(f"Downloading {name}...")
+        tmp = file.with_suffix(".part")
+        urllib.request.urlretrieve(f"{BASE_URL}/{name}", tmp)
+        tmp.rename(file)
+
+    query = f"SELECT *, '{month}' AS source_month FROM read_parquet('{file}')"
+
+    con.execute(f"CREATE TABLE IF NOT EXISTS raw_trips AS {query} LIMIT 0")
+    con.execute("BEGIN")
+    try:
+        con.execute("DELETE FROM raw_trips WHERE source_month = ?", [month])
+        con.execute(f"INSERT INTO raw_trips BY NAME {query}")
+        con.execute("COMMIT")
+    except Exception:
+        con.execute("ROLLBACK")
+        raise
+
+con.sql("""
+    SELECT source_month, COUNT(*) AS trips
+    FROM raw_trips GROUP BY source_month ORDER BY source_month
+""").show()
 
 con.close()
