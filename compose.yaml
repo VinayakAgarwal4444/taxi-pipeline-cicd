@@ -5,6 +5,9 @@ services:
       - taxi-data:/data
   dbt:
     build: .
+    depends_on:
+      ingest:
+        condition: service_completed_successfully
     working_dir: /app/dbt
     command: dbt run
     volumes:
