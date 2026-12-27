@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build image
+        run: docker build -t taxi-pipeline .
+
+      - name: Load sample
+        run: docker run --rm -e MONTHS=2025-01 -v "$PWD/sample:/data" taxi-pipeline
+
+      - name: Build and test models
+        run: docker run --rm -v "$PWD/sample:/data" -w /app/dbt taxi-pipeline dbt build
