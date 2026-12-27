@@ -1,0 +1,7 @@
+.git
+data/
+*.parquet
+*.duckdb
+.venv/
+__pycache__/
+.env
