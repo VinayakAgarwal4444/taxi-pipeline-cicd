@@ -9,7 +9,7 @@ services:
       ingest:
         condition: service_completed_successfully
     working_dir: /app/dbt
-    command: dbt run
+    command: dbt build
     volumes:
       - taxi-data:/data
 
