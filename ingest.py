@@ -1,11 +1,11 @@
 import urllib.request
 from pathlib import Path
-
+import os
 import duckdb
 
 BASE_URL = "https://d37ci6vzurychx.cloudfront.net/trip-data"
 DATA_DIR = Path("/data")
-MONTHS = ["2024-12", "2025-01", "2025-02"]
+MONTHS = os.environ.get("MONTHS", "2024-12,2025-01,2025-02").split(",")
 
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 con = duckdb.connect("/data/taxi.duckdb")
