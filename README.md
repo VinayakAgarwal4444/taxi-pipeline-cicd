@@ -11,7 +11,7 @@ Each step is finished when its "Done when" is true.
 - [x] **3. Compose.** Replace the long `docker run` command. Done when `docker compose up` does the whole load.
 - [x] **4. dbt.** Build staging and fact models. Done when bad fares and impossible dates are handled on purpose.
 - [x] **5. Tests.** Add dbt tests and a small sample with bad rows. Done when a bad file makes the run fail.
-- [ ] **6. CI.** Run lint, build and tests on every pull request. Done when GitHub blocks a bad pull request.
+- [x] **6. CI.** Run lint, build and tests on every pull request. Done when GitHub blocks a bad pull request.
 - [ ] **7. CD.** Scan the image, tag it with the commit and push it to GHCR on merge. Done when the image can be pulled and run.
 - [ ] **8. Scale.** Load a full year incrementally. Done when the row count and load time are recorded here.
 
