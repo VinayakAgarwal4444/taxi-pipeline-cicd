@@ -17,6 +17,17 @@ jobs:
       - name: Build image
         run: docker build -t taxi-pipeline .
 
+      - name: Scan image
+        run: >
+          docker run --rm
+          -v /var/run/docker.sock:/var/run/docker.sock
+          aquasec/trivy:0.77.0 image
+          --scanners vuln
+          --severity HIGH,CRITICAL
+          --ignore-unfixed
+          --exit-code 1
+          taxi-pipeline
+
       - name: Load sample
         run: docker run --rm -e MONTHS=2025-01 -v "$PWD/sample:/data" taxi-pipeline
 
@@ -42,3 +53,5 @@ jobs:
         run: |
           docker build -t "$IMAGE:${{ github.sha }}" -t "$IMAGE:latest" .
           docker push --all-tags "$IMAGE"
+
+      
