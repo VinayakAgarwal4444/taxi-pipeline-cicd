@@ -1,6 +1,7 @@
+import os
 import urllib.request
 from pathlib import Path
-import os
+
 import duckdb
 
 BASE_URL = "https://d37ci6vzurychx.cloudfront.net/trip-data"
@@ -28,11 +29,11 @@ for month in MONTHS:
     loaded = con.execute(
         "SELECT COUNT(*) FROM raw_trips WHERE source_month = ?", [month]
     ).fetchall()[0][0]
-    
+
     if loaded and not FORCE:
         print(f"{month} already loaded, skipping")
         continue
-    
+
     # TO load data as data not in duck db
     con.execute("BEGIN")
     try:
